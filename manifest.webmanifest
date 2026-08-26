@@ -1,0 +1,11 @@
+{
+  "name": "Volume Check",
+  "short_name": "Volume Check",
+  "description": "A playful, privacy-friendly volume monitor for calmer conversations.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7ed",
+  "theme_color": "#fff7ed",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
