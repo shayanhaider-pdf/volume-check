@@ -10,42 +10,153 @@
   <title>Volume Check</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
-      <div><p class="eyebrow">keep it kind, keep it calm</p><h1>Volume Check</h1></div>
-      <button id="settingsBtn" class="icon-btn" aria-label="Open settings">⚙️</button>
+      <div>
+        <p class="eyebrow">keep it kind, keep it calm</p>
+        <h1>Volume Check</h1>
+      </div>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="Open meter settings">⚙️</button>
     </header>
-    <section class="meter-card" id="meterCard" aria-live="polite">
-      <div class="orb-wrap" aria-hidden="true"><div class="orb orb-3"></div><div class="orb orb-2"></div><div class="orb orb-1"></div><div class="face" id="face">◡</div></div>
-      <div class="reading-row"><div><span id="dbValue">--</span><span class="db-unit"> dB</span></div><span id="statePill" class="state-pill idle">Ready</span></div>
-      <p id="statusText" class="status-text">Tap Start Listening when you want a calm-volume check.</p>
-      <div class="threshold-track" aria-hidden="true"><div id="levelFill" class="level-fill"></div><div id="thresholdMarker" class="threshold-marker"></div></div>
-      <div class="threshold-labels"><span>quiet</span><span id="thresholdLabel">limit 70 dB</span><span>loud</span></div>
+
+    <section class="meter-card" id="meterCard" aria-labelledby="meterTitle">
+      <h2 id="meterTitle" class="sr-only">Current sound level</h2>
+      <div class="orb-wrap" aria-hidden="true">
+        <div class="orb orb-3"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-1"></div>
+        <div class="face" id="face">◡</div>
+      </div>
+
+      <div class="reading-row">
+        <div id="dbMeter" class="db-reading" role="meter" aria-label="Estimated sound level" aria-valuemin="30" aria-valuemax="120" aria-valuetext="Not listening">
+          <span id="dbValue">--</span><span class="db-unit"> dB</span>
+        </div>
+        <span id="statePill" class="state-pill idle">Ready</span>
+      </div>
+
+      <p id="statusText" class="status-text" role="status" aria-live="polite" aria-atomic="true">Tap Start Listening when you want a calm-volume check.</p>
+
+      <div class="threshold-track" aria-hidden="true">
+        <div id="levelFill" class="level-fill"></div>
+        <div id="thresholdMarker" class="threshold-marker"></div>
+      </div>
+      <div class="threshold-labels" aria-hidden="true">
+        <span>quiet</span><span id="thresholdLabel">limit 70 dB</span><span>loud</span>
+      </div>
+      <p class="meter-note">Estimated level. Calibrate against a trusted meter in ⚙️ settings.</p>
     </section>
-    <section class="controls-card">
-      <label class="field-label" for="thresholdRange">Too loud above <strong><span id="thresholdValue">70</span> dB</strong></label>
-      <input id="thresholdRange" type="range" min="40" max="110" step="1" value="70" />
+
+    <button id="listenBtn" class="listen-btn" type="button" aria-pressed="false">🎧 Start Listening</button>
+
+    <section class="controls-card" aria-labelledby="limitsHeading">
+      <div class="section-heading compact">
+        <div>
+          <p class="eyebrow">your calm zone</p>
+          <h2 id="limitsHeading">Volume limit</h2>
+        </div>
+        <output id="thresholdBadge" class="value-badge" for="thresholdRange">70 dB</output>
+      </div>
+
+      <label class="field-label sr-only" for="thresholdRange">Too loud above <span id="thresholdValue">70</span> decibels</label>
+      <input id="thresholdRange" type="range" min="40" max="110" step="1" value="70" aria-describedby="thresholdHelp" />
+      <p id="thresholdHelp" class="helper inline-help">Move the slider to choose when Volume Check should react.</p>
+
       <div class="timer-grid">
-        <label>Trigger after<select id="loudDelay"><option value="0">Immediately</option><option value="0.5">0.5 sec</option><option value="1" selected>1 sec</option><option value="1.5">1.5 sec</option><option value="2">2 sec</option><option value="3">3 sec</option><option value="5">5 sec</option></select></label>
-        <label>Stop after quiet<select id="quietDelay"><option value="0">Immediately</option><option value="0.5">0.5 sec</option><option value="1">1 sec</option><option value="1.5" selected>1.5 sec</option><option value="2">2 sec</option><option value="3">3 sec</option><option value="5">5 sec</option></select></label>
+        <label>Too loud for
+          <select id="loudDelay">
+            <option value="0">Immediately</option>
+            <option value="0.5">0.5 sec</option>
+            <option value="1" selected>1 sec</option>
+            <option value="1.5">1.5 sec</option>
+            <option value="2">2 sec</option>
+            <option value="3">3 sec</option>
+            <option value="5">5 sec</option>
+          </select>
+        </label>
+        <label>Quiet again for
+          <select id="quietDelay">
+            <option value="0">Immediately</option>
+            <option value="0.5">0.5 sec</option>
+            <option value="1">1 sec</option>
+            <option value="1.5" selected>1.5 sec</option>
+            <option value="2">2 sec</option>
+            <option value="3">3 sec</option>
+            <option value="5">5 sec</option>
+          </select>
+        </label>
       </div>
     </section>
-    <section class="actions-card"><div class="section-heading"><div><p class="eyebrow">when it gets too loud</p><h2>Actions</h2></div><button id="addActionBtn" class="small-btn">+ Add</button></div><div id="actionsList" class="actions-list"></div></section>
-    <button id="listenBtn" class="listen-btn">🎧 Start Listening</button>
-    <p class="privacy-note">Microphone audio stays on this device. Volume Check analyzes level only and does not record conversations.</p>
+
+    <section class="actions-card" aria-labelledby="actionsHeading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">when it gets too loud</p>
+          <h2 id="actionsHeading">Calm actions</h2>
+        </div>
+        <button id="addActionBtn" class="small-btn" type="button">+ Add</button>
+      </div>
+      <div id="actionsList" class="actions-list"></div>
+      <p id="actionsLockNote" class="helper lock-note" hidden>Actions are locked while an alert is actively running.</p>
+    </section>
+
+    <p class="privacy-note">Microphone audio stays on this device. Volume Check analyzes sound level only and does not record conversations.</p>
   </main>
-  <dialog id="actionDialog" class="sheet"><form method="dialog" id="actionForm"><div class="sheet-handle"></div><h3>Add an action</h3><div class="action-picker">
-    <button value="classical" class="picker-option">🎻 <span><strong>Classical calm</strong><small>Original procedural melody</small></span></button>
-    <button value="horn" class="picker-option">📣 <span><strong>Horn alert</strong><small>Short repeating beep</small></span></button>
-    <button value="vibrate" class="picker-option">📳 <span><strong>Vibrate</strong><small>Haptic pattern where supported</small></span></button>
-    <button value="flash" class="picker-option">✨ <span><strong>Screen pulse</strong><small>Visual alert</small></span></button>
-    <button value="shortcut" class="picker-option">⚡️ <span><strong>iPhone Shortcut</strong><small>Run by shortcut name</small></span></button>
-  </div><button value="cancel" class="ghost-btn">Cancel</button></form></dialog>
-  <dialog id="shortcutDialog" class="sheet"><form method="dialog" id="shortcutForm"><div class="sheet-handle"></div><h3>Shortcut action</h3><label class="stack-label">When too loud<input id="shortcutLoudName" placeholder="e.g. Calm Lights" /></label><label class="stack-label">When quiet again <span class="optional">optional</span><input id="shortcutQuietName" placeholder="e.g. Restore Lights" /></label><p class="helper">iOS may switch to the Shortcuts app when this runs.</p><div class="sheet-buttons"><button value="cancel" class="ghost-btn">Cancel</button><button id="saveShortcutBtn" value="default" class="primary-small">Add Shortcut</button></div></form></dialog>
-  <dialog id="settingsDialog" class="sheet"><form method="dialog" id="settingsForm"><div class="sheet-handle"></div><h3>Meter settings</h3><label class="stack-label">Calibration offset <span id="calibrationValue">94</span> dB<input id="calibrationRange" type="range" min="75" max="110" step="1" value="94" /></label><p class="helper">Phone/browser microphones are not certified SPL meters. Adjust this against a trusted meter if you need closer real-world dB estimates.</p><label class="stack-label">Alert volume <span id="alertVolumeValue">55</span>%<input id="alertVolumeRange" type="range" min="10" max="75" step="5" value="55" /></label><p class="helper">Alert output is intentionally capped to avoid excessively loud playback.</p><button value="default" class="primary-small full">Done</button></form></dialog>
-  <script src="./app.js" defer></script>
+
+  <dialog id="actionDialog" class="sheet" aria-labelledby="actionDialogTitle">
+    <form method="dialog" id="actionForm">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h3 id="actionDialogTitle">Add an action</h3>
+      <div class="action-picker">
+        <button type="button" value="classical" data-action="classical" class="picker-option">🎻 <span><strong>Classical calm</strong><small>Short original melody with quiet listening gaps</small></span></button>
+        <button type="button" value="horn" data-action="horn" class="picker-option">📣 <span><strong>Horn alert</strong><small>Short repeating two-tone alert</small></span></button>
+        <button type="button" value="vibrate" data-action="vibrate" class="picker-option">📳 <span><strong>Vibrate</strong><small>Haptic pattern where the browser supports it</small></span></button>
+        <button type="button" value="flash" data-action="flash" class="picker-option">✨ <span><strong>Screen pulse</strong><small>Animated visual cue</small></span></button>
+        <button type="button" value="shortcut" data-action="shortcut" class="picker-option">⚡️ <span><strong>iPhone Shortcut</strong><small>Launch one named Shortcut</small></span></button>
+      </div>
+      <button value="cancel" class="ghost-btn full" type="submit">Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="shortcutDialog" class="sheet" aria-labelledby="shortcutDialogTitle">
+    <form method="dialog" id="shortcutForm">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h3 id="shortcutDialogTitle">Shortcut action</h3>
+      <label class="stack-label">When too loud
+        <input id="shortcutLoudName" autocomplete="off" placeholder="e.g. Calm Lights" />
+      </label>
+      <label class="stack-label">When quiet again <span class="optional">optional</span>
+        <input id="shortcutQuietName" autocomplete="off" placeholder="e.g. Restore Lights" />
+      </label>
+      <p class="helper">Launching a Shortcut can switch away from this web app. If iOS backgrounds Volume Check, listening stops by design.</p>
+      <div class="sheet-buttons">
+        <button value="cancel" class="ghost-btn" type="submit">Cancel</button>
+        <button id="saveShortcutBtn" value="default" class="primary-small" type="submit">Add Shortcut</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="sheet" aria-labelledby="settingsDialogTitle">
+    <form method="dialog" id="settingsForm">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h3 id="settingsDialogTitle">Meter settings</h3>
+      <label class="stack-label">Calibration offset <output id="calibrationValue" for="calibrationRange">94</output> dB
+        <input id="calibrationRange" type="range" min="75" max="110" step="1" value="94" />
+      </label>
+      <p class="helper">Phone/browser microphones are not certified SPL meters. Compare against a trusted meter and adjust the offset if you need a closer estimate.</p>
+
+      <label class="stack-label">Alert volume <output id="alertVolumeValue" for="alertVolumeRange">55</output>%
+        <input id="alertVolumeRange" type="range" min="10" max="75" step="5" value="55" />
+      </label>
+      <p class="helper">Alert output is capped to avoid excessive playback volume.</p>
+      <button value="default" class="primary-small full" type="submit">Done</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
